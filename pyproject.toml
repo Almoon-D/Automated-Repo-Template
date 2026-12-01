@@ -19,7 +19,7 @@ classifiers = [
 # Runtime dependencies: a lower bound and the next major as the upper bound. A tighter
 # bound gets a comment with its reason and an `ignore` in .github/dependabot.yml.
 dependencies = [
-    "pydantic>=2.12,<3",
+    "pydantic>=2.14.4,<3",
     "PyYAML>=6.0.3,<7",
 ]
 
@@ -33,7 +33,7 @@ dev = [
     "pytest>=9.0",
     "pytest-cov>=7.0",
     "pytest-xdist>=3.8",
-    "ruff>=0.14",
+    "ruff>=0.17.6",
     "types-PyYAML>=6.0.12",
 ]
 
