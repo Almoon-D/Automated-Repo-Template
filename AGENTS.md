@@ -106,11 +106,12 @@ in a tight loop.
    safety checklist and a recommendation; you never tick that checklist yourself. Paste its
    report into the PR.
 3. **Decide and fix.** You own the decision. Fix each blocking finding, or overrule it with
-   a concrete reason in the PR (evidence, not preference); a safety finding is never
-   overruled. Fix red CI, run `make check`, push once, and send the same reviewer back to
+   a concrete reason in the PR (evidence, not preference). A finding the reviewer marks
+   `safety` is never overruled or relabelled, and its checklist boxes are the reviewer's. Fix red CI, run `make check`, push once, and send the same reviewer back to
    re-check what changed. At most three rounds.
-4. **Merge.** Only with green CI, every blocking finding fixed or overruled in writing, and
-   no open safety finding: squash-merge. Then update `main` locally and run `make check`;
+4. **Merge.** Only with green CI, every blocking finding fixed or overruled in writing, the
+   reviewer's re-check of each overrule in the PR, and no open safety finding or unticked
+   safety box: squash-merge. An overrule the reviewer still disputes goes in your report. Then update `main` locally and run `make check`;
    red → open a fix PR at once under this protocol.
 5. **Release.** If the version changed, confirm the release workflow's latest run succeeded
    and the release `v<version>` exists.
@@ -120,8 +121,9 @@ in a tight loop.
    `Ejecuta la sesión 02: make prompt S=02` — Opus 5.5, high. If the PR stays open, say why
    and what they must decide.
 
-Never merge with failing CI, unresolved blocking findings, or an unchecked safety box. After
-three rounds with blockers left: leave the PR open, label it `needs-owner`, and summarise why.
+Never merge with failing CI, a blocking finding neither fixed nor overruled in writing, a
+safety finding, or an unticked safety box. After three rounds with any of these left: leave
+the PR open, label it `needs-owner`, and summarise why.
 
 ## Stop conditions (stop, report in the PR, do not improvise)
 
