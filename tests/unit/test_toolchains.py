@@ -190,3 +190,106 @@ def test_main_named_languages_and_failures(capsys: pytest.CaptureFixture[str]) -
 def test_main_with_nothing_pinned(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert tc.main([], _fetcher({}), tmp_path, TODAY) == 0
     assert "No pinned language" in capsys.readouterr().out
+
+
+MIRROR_PYTHON = """---
+releases:
+  - releaseCycle: "3.16"
+    releaseDate: 2027-10-07
+    eol: 2032-10-31
+    latest: "3.16.1"
+  - releaseCycle: "3.15"
+    releaseDate: 2026-10-09
+    eol: 2031-10-31
+    latest: "3.15.9"
+---
+"""
+
+
+def _repo(tmp_path: Path) -> Path:
+    """A copy of this repository's Python pins."""
+    for name in (".python-version", "pyproject.toml"):
+        (tmp_path / name).write_text((ROOT / name).read_text(encoding="utf-8"))
+    return tmp_path
+
+
+def _cycle() -> str:
+    return (ROOT / ".python-version").read_text().strip()
+
+
+def test_python_mirrors_match_this_repository() -> None:
+    entry = tc.load_catalog()["python"]
+    text = (ROOT / "pyproject.toml").read_text()
+    for mirror in entry["also"]:
+        assert mirror["template"].format(**tc._forms(_cycle())) in text
+
+
+def test_update_moves_python_and_every_mirror(tmp_path: Path) -> None:
+    root = _repo(tmp_path)
+    old = _cycle()
+    later = dt.date(2027, 11, 20)
+    assert tc.main(["--update"], _fetcher({"python.md": MIRROR_PYTHON}), root, later) == 0
+    assert (root / ".python-version").read_text().strip() == "3.16"
+    text = (root / "pyproject.toml").read_text()
+    assert 'requires-python = ">=3.16,<3.17"' in text
+    assert 'target-version = "py316"' in text
+    assert 'python_version = "3.16"' in text
+    assert "Python :: 3.16" in text
+    assert f'"{old}"' not in text.replace('python_version = "3.16"', "")
+
+
+def test_update_waits_for_the_cooldown(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    root = _repo(tmp_path)
+    soon = dt.date(2027, 10, 20)
+    assert tc.main(["--update"], _fetcher({"python.md": MIRROR_PYTHON}), root, soon) == 0
+    assert (root / ".python-version").read_text().strip() == _cycle()
+    assert "is current" in capsys.readouterr().out
+
+
+def test_update_fails_closed_when_a_mirror_is_missing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _repo(tmp_path)
+    pyproject = root / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text().replace("target-version", "target"))
+    later = dt.date(2027, 11, 20)
+    assert tc.main(["--update"], _fetcher({"python.md": MIRROR_PYTHON}), root, later) == 1
+    assert "NOT UPDATED" in capsys.readouterr().out
+    assert (root / ".python-version").read_text().strip() == _cycle()
+
+
+def test_update_reports_unreachable_sources(tmp_path: Path) -> None:
+    assert tc.main(["--update"], _fetcher({}), _repo(tmp_path), TODAY) == 1
+
+
+def test_update_follows_lts_and_keeps_precision(tmp_path: Path) -> None:
+    (tmp_path / ".nvmrc").write_text("24\n")
+    (tmp_path / "go.mod").write_text("module x\n\ngo 1.25.0\n")
+    (tmp_path / ".ruby-version").write_text("latest\n")
+    (tmp_path / "global.json").write_text('{"sdk": {"version": "9.0.100"}}')
+    go = """---
+releases:
+  - releaseCycle: "1.27"
+    releaseDate: 2026-08-19
+    latest: "1.27.4"
+---
+"""
+    pages = {"endoflife.date/api/v1/products/nodejs": API_NODE, "go.md": go}
+    assert tc.main(["--update"], _fetcher(pages), tmp_path, dt.date(2027, 6, 1)) == 0
+    assert (tmp_path / ".nvmrc").read_text() == "26\n"
+    assert "go 1.27.4" in (tmp_path / "go.mod").read_text()
+    assert "9.0.100" in (tmp_path / "global.json").read_text()
+    assert (tmp_path / ".ruby-version").read_text() == "latest\n"
+
+
+def test_update_never_moves_backwards() -> None:
+    stable, lts = tc.newest(tc.parse_api(API_NODE, TODAY), TODAY)
+    assert tc.target({"track": "lts"}, "27", tc.Newest(stable, lts, "x")) is None
+    assert tc.target({}, "", tc.Newest(stable, lts, "x")) is None
+
+
+def test_pin_that_moved_underneath_is_refused(tmp_path: Path) -> None:
+    (tmp_path / ".nvmrc").write_text("22\n")
+    release = tc.Release("26", TODAY, True, None, "26.14.0")
+    with pytest.raises(tc.UpdateError):
+        tc.apply_update(tc.load_catalog()["node"], "24", release, tmp_path)

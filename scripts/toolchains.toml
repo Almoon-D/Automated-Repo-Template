@@ -7,6 +7,14 @@
 #   pattern     regular expression whose first group is the pinned version in that file
 #   dependabot  the ecosystem to add to .github/dependabot.yml with the language
 #   aliases     other names the owner may use
+#   update      true: the monthly workflow moves the pin forward by itself
+#   track       "lts": move to the newest LTS rather than the newest release
+#   also        other files that repeat the version, as templates of its cycle:
+#               {cycle} 3.15, {compact} 315, {next} 3.16 (the next minor)
+
+# A release must be out this many days before the update adopts it, so a broken .0 is
+# usually replaced first and dependencies have time to ship for it.
+cooldown_days = 30
 
 [python]
 product = "python"
@@ -14,6 +22,13 @@ pin = ".python-version"
 pattern = '^\s*(\S+)'
 dependabot = "uv"
 aliases = ["py"]
+update = true
+also = [
+    { file = "pyproject.toml", template = 'requires-python = ">={cycle},<{next}"' },
+    { file = "pyproject.toml", template = '"Programming Language :: Python :: {cycle}"' },
+    { file = "pyproject.toml", template = 'target-version = "py{compact}"' },
+    { file = "pyproject.toml", template = 'python_version = "{cycle}"' },
+]
 
 [node]
 product = "nodejs"
@@ -21,6 +36,8 @@ pin = ".nvmrc"
 pattern = '^\s*v?(\d\S*)'
 dependabot = "npm"
 aliases = ["nodejs", "javascript", "js"]
+update = true
+track = "lts"
 
 [typescript]
 npm = "typescript"
@@ -35,6 +52,7 @@ pin = "go.mod"
 pattern = '(?m)^go\s+(\S+)'
 dependabot = "gomod"
 aliases = ["golang"]
+update = true
 
 [rust]
 product = "rust"
@@ -42,6 +60,7 @@ pin = "rust-toolchain.toml"
 pattern = 'channel\s*=\s*"(\d[^"]*)"'
 dependabot = "cargo"
 aliases = []
+update = true
 
 [java]
 product = "eclipse-temurin"
@@ -49,6 +68,8 @@ pin = ".java-version"
 pattern = '^\s*(\d\S*)'
 dependabot = "gradle"
 aliases = ["jdk", "temurin"]
+update = true
+track = "lts"
 
 [kotlin]
 product = "kotlin"
@@ -70,6 +91,7 @@ pin = ".ruby-version"
 pattern = '^\s*(?:ruby-)?(\d\S*)'
 dependabot = "bundler"
 aliases = []
+update = true
 
 [php]
 product = "php"
@@ -91,6 +113,7 @@ pin = ".dvmrc"
 pattern = '^\s*v?(\d\S*)'
 dependabot = "npm"
 aliases = []
+update = true
 
 [bun]
 product = "bun"
@@ -98,3 +121,4 @@ pin = ".bun-version"
 pattern = '^\s*v?(\d\S*)'
 dependabot = "bun"
 aliases = []
+update = true

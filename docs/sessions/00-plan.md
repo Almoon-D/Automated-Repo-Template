@@ -18,12 +18,16 @@ Turn the owner's idea into a plan that later sessions can build without asking a
    and for whom; what it must never do; budget (free tiers, paid APIs, LLM spend); data
    sources; where it runs; what "done" looks like. Offer options with a recommendation when
    they do not know; never leave a section empty.
-3. Choose the languages with the owner: recommend what fits the project (Python is the
-   template's default, not a requirement) and run `make toolchains L="<names>"` to offer the
-   newest stable release of each, and the newest LTS where one exists, with its support
-   date. Never quote a version from memory. Record the choice in `docs/decisions/`; the
-   session that adds a language pins that version (`make toolchains` names the file) and
-   adds its Dependabot ecosystem.
+3. Choose the languages yourself; do not ask the owner. Pick the best fit for each part of
+   the project (where it runs, its libraries and ecosystem, what the owner already uses);
+   Python is the template's tooling, not a requirement for the product. Run
+   `make toolchains L="<names>"` and take the newest release of each (the newest LTS where
+   the catalog says `track = "lts"`); never quote a version from memory. Record the choice
+   and the rejected alternatives in `docs/decisions/` and tell the owner in one plain line
+   each. The session that adds a language pins that version in the file `make toolchains`
+   names and adds its Dependabot ecosystem; from then on the monthly toolchains workflow
+   keeps it current. A language missing from `scripts/toolchains.toml` gets its entry
+   there in the same session.
 4. Write the one-sentence description of the project in three places: `README.md` (first
    line, in Spanish), `description` in `pyproject.toml` and the package docstring in
    `src/<name>/__init__.py` (in English). Fill `MASTER_PLAN.md`. Its hard limits also go to

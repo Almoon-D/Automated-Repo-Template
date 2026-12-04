@@ -17,6 +17,11 @@
   default token may not be allowed to merge). If that one fails, the maintenance session
   merges it by hand and this line records the outcome. Queued by the template.
 
+- VERIFY-LIVE(toolchains-workflow): the first run that moves a pin opens its pull request
+  and merges it when green. It needs "Allow GitHub Actions to create and approve pull
+  requests" (docs/GITHUB_SETTINGS.md); a run that fails to open it points there. Run it by
+  hand from the Actions tab to check sooner. Queued by the template.
+
 ## Follow-ups
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->

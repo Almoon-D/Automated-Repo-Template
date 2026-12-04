@@ -4,11 +4,13 @@ Usage::
 
     make toolchains              # every language this repository pins: pinned vs newest
     make toolchains L="node go"  # the newest of each named language, before adopting it
+    make toolchains-update       # move every pinned language to its newest settled release
 
 Names come from ``scripts/toolchains.toml``; any other endoflife.date product name works
 too. Versions are read from endoflife.date (its API, then its GitHub mirror when a network
 policy blocks the API) or from the npm registry, so the answer never goes stale with the
-template. A source that cannot be read is reported as such: nothing is guessed.
+template. A source that cannot be read is reported as such: nothing is guessed. The monthly
+workflow ``.github/workflows/toolchains.yml`` runs the update by itself.
 """
 
 import argparse
@@ -40,6 +42,10 @@ Fetch = Callable[[str], str]
 
 class SourceError(Exception):
     """No source answered for a language."""
+
+
+class UpdateError(Exception):
+    """A pin could not be moved exactly as the catalog describes."""
 
 
 @dataclass(frozen=True)
@@ -125,8 +131,10 @@ def newest(releases: Iterable[Release], today: dt.date) -> tuple[Release, Releas
     return out[0], next((r for r in out if r.lts), None)
 
 
-def resolve(entry: dict[str, Any], fetcher: Fetch, today: dt.date) -> Newest:
-    """Read the newest release from the first source that answers."""
+def resolve(
+    entry: dict[str, Any], fetcher: Fetch, today: dt.date, settled: dt.date | None = None
+) -> Newest:
+    """Read the newest release, out by ``settled`` (default today), from the first source."""
     errors: list[str] = []
     if package := entry.get("npm"):
         url = NPM_URL.format(package=package)
@@ -143,7 +151,7 @@ def resolve(entry: dict[str, Any], fetcher: Fetch, today: dt.date) -> Newest:
     ]
     for name, url, parse in sources:
         try:
-            stable, lts = newest(parse(fetcher(url), today), today)
+            stable, lts = newest(parse(fetcher(url), today), settled or today)
         except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
             errors.append(f"{url}: {exc}")
             continue
@@ -151,9 +159,18 @@ def resolve(entry: dict[str, Any], fetcher: Fetch, today: dt.date) -> Newest:
     raise SourceError("; ".join(errors))
 
 
-def load_catalog(path: Path = CATALOG) -> dict[str, dict[str, Any]]:
+def _load(path: Path) -> dict[str, Any]:
     with path.open("rb") as handle:
         return tomllib.load(handle)
+
+
+def load_catalog(path: Path = CATALOG) -> dict[str, dict[str, Any]]:
+    """The languages: every table of the catalog file."""
+    return {k: v for k, v in _load(path).items() if isinstance(v, dict)}
+
+
+def cooldown_days(path: Path = CATALOG) -> int:
+    return int(_load(path)["cooldown_days"])
 
 
 def lookup(name: str, catalog: dict[str, dict[str, Any]]) -> tuple[str, dict[str, Any]]:
@@ -195,6 +212,83 @@ def detect(catalog: dict[str, dict[str, Any]], root: Path) -> list[tuple[str, st
     return found
 
 
+def _numbers(version: str) -> tuple[int, ...]:
+    return tuple(int(p) for p in re.findall(r"\d+", version))
+
+
+def _forms(cycle: str) -> dict[str, str]:
+    """What an ``also`` template may say about a cycle: 3.15 → {cycle} 3.15, {compact} 315,
+    {next} 3.16 (the next minor, for upper bounds)."""
+    parts = cycle.split(".")
+    following = [*parts[:-1], str(int(parts[-1]) + 1)]
+    return {"cycle": cycle, "compact": "".join(parts), "next": ".".join(following)}
+
+
+def target(entry: dict[str, Any], pin: str, found: Newest) -> Release | None:
+    """The release to move to: the newest (or newest LTS, for ``track = "lts"``), if ahead."""
+    release = found.lts if entry.get("track") == "lts" and found.lts else found.stable
+    if not pin or release.latest is None:
+        return None
+    return release if _numbers(new_pin(pin, release)) > _numbers(pin) else None
+
+
+def new_pin(pin: str, release: Release) -> str:
+    """The pin's own precision: a cycle stays a cycle (3.15 → 3.16), a version a version."""
+    if len(pin.split(".")) <= len(release.cycle.split(".")):
+        return release.cycle
+    return release.latest or release.cycle
+
+
+def apply_update(entry: dict[str, Any], pin: str, release: Release, root: Path) -> list[str]:
+    """Write the new pin and every ``also`` mirror of its cycle; the files it changed."""
+    new = new_pin(pin, release)
+    path = root / entry["pin"]
+    text = path.read_text(encoding="utf-8")
+    match = re.search(entry["pattern"], text)
+    if not match or match.group(1) != pin:
+        raise UpdateError(f"{entry['pin']}: pin moved while updating")
+    edits: dict[Path, str] = {path: text[: match.start(1)] + new + text[match.end(1) :]}
+    depth = len(release.cycle.split("."))
+    old_forms = _forms(".".join(pin.split(".")[:depth]))
+    new_forms = _forms(release.cycle)
+    for mirror in entry.get("also", []):
+        file = root / mirror["file"]
+        body = edits.get(file, file.read_text(encoding="utf-8"))
+        old, fresh = mirror["template"].format(**old_forms), mirror["template"].format(**new_forms)
+        if old not in body:
+            raise UpdateError(f"{mirror['file']}: expected {old!r}")
+        edits[file] = body.replace(old, fresh)
+    for file, body in edits.items():
+        file.write_text(body, encoding="utf-8")
+    return sorted(str(file.relative_to(root)) for file in edits)
+
+
+def update(fetcher: Fetch, root: Path, today: dt.date) -> int:
+    """Move every pinned, auto-updated language to its newest release out for the cooldown."""
+    catalog = load_catalog()
+    settled = today - dt.timedelta(days=cooldown_days())
+    failed = False
+    for language, pin in detect(catalog, root):
+        entry = catalog[language]
+        if not entry.get("update"):
+            continue
+        if not pin:
+            print(f"{language}: left alone, {entry['pin']} holds no version number")
+            continue
+        try:
+            release = target(entry, pin, resolve(entry, fetcher, today, settled))
+            if release is None:
+                print(f"{language}: {pin} is current")
+                continue
+            files = apply_update(entry, pin, release, root)
+        except (SourceError, UpdateError) as exc:
+            failed = True
+            print(f"{language}: NOT UPDATED. {exc}")
+            continue
+        print(f"{language}: {pin} → {new_pin(pin, release)} ({', '.join(files)})")
+    return 1 if failed else 0
+
+
 def _describe(release: Release) -> str:
     facts = [f"cycle {release.cycle}"]
     if release.lts:
@@ -214,8 +308,11 @@ def main(
 ) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("languages", nargs="*", help="names to look up; none = detect")
+    parser.add_argument("--update", action="store_true", help="move pinned languages forward")
     args = parser.parse_args(argv)
     day = today or dt.datetime.now(dt.UTC).date()
+    if args.update:
+        return update(fetcher, root, day)
     catalog = load_catalog()
 
     if args.languages:

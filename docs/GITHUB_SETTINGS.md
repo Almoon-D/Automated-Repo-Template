@@ -13,7 +13,8 @@ menciona se deja como viene. "—" = no aparece en un repo privado con el plan F
 3. *General → Pull Requests*: **Allow merge commits** ❌ y **Allow rebase merging** ❌; squash
    con **Pull request title and description**; **Automatically delete head branches** ✅.
 4. *Actions → General*: solo las acciones permitidas (lista abajo), **Require actions to be
-   pinned to a full-length commit SHA** ✅, *Workflow permissions* de solo lectura.
+   pinned to a full-length commit SHA** ✅, *Workflow permissions* de solo lectura y
+   **Allow GitHub Actions to create and approve pull requests** ✅.
 5. *Advanced Security*: **Dependency graph**, **Dependabot alerts**, **Malware alerts**,
    **Dependabot security updates**, **Grouped security updates** ✅; **Automatic dependency
    submission** ❌; **Push protection** ✅ si aparece.
@@ -97,8 +98,9 @@ issues, útil para equipos de personas. Para un dueño con sesiones de IA pierde
   añade aquí en el mismo momento.
 - **Require actions to be pinned to a full-length commit SHA**: ✅ (todas lo están).
 - *Workflow permissions*: **Read repository contents and packages permissions**; **Allow
-  GitHub Actions to create and approve pull requests**: ❌. Los workflows que escriben
-  (release, el merge de Dependabot) piden su propio permiso.
+  GitHub Actions to create and approve pull requests**: ✅, porque el workflow mensual de
+  lenguajes (`toolchains.yml`) abre un PR cuando sube una versión. Los workflows que
+  escriben (release, el merge de Dependabot, el de lenguajes) piden su propio permiso.
 - *Runners*, *Caches*: nada.
 
 ## Security → Advanced Security
