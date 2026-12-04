@@ -36,8 +36,12 @@ Turn the owner's idea into a plan that later sessions can build without asking a
 5. Split the build into sessions, each small enough for one session and ending in something
    the owner can see or run. Write `docs/sessions/01-<slug>.md` onwards in the format of
    `docs/sessions/TEMPLATE.md` (Goal, Read, Build, DO NOT BUILD, Done when, model and effort)
-   and list them in ROADMAP → "What runs next".
-6. Record the choices that shaped the plan in `docs/decisions/`.
+   and list them in ROADMAP → "What runs next". Each Read list names files in backticks
+   with the §§ they need, so `make context S=<id>` hands over exactly that.
+6. Work through `docs/TEMPLATE_GUIDELINES.md` as it says: challenge each guideline, then
+   adopt, adapt or reject it, and change any part of the template that would work better
+   another way for this project. One decision records the outcome; then delete the file.
+7. Record the choices that shaped the plan in `docs/decisions/`.
 
 ## DO NOT BUILD
 
@@ -46,6 +50,7 @@ Turn the owner's idea into a plan that later sessions can build without asking a
 ## Done when
 
 - The owner has read the session list and agreed to it, and `make check` is green.
+- `docs/TEMPLATE_GUIDELINES.md` is gone and its decision is recorded.
 - The version stays 0.0.0: session 01 releases 0.1.0. Move this file to `docs/sessions/done/`.
 - The report (AGENTS.md → End-of-session protocol) gives the plan in Spanish — the goal, the
   hard limits and every session with what the owner will see at its end — and the prompt

@@ -27,6 +27,9 @@ INHERITED_DECISIONS = (
     "0002-template-review.md",
     "0003-toolchain-versions-read-live.md",
     "0004-toolchains-update-themselves.md",
+    "0005-lean-agents-md.md",
+    "0006-independent-review-every-language-checked.md",
+    "0007-private-licence.md",
 )
 LEFTOVERS = (
     "myproject",
