@@ -30,6 +30,7 @@ INHERITED_DECISIONS = (
     "0005-lean-agents-md.md",
     "0006-independent-review-every-language-checked.md",
     "0007-private-licence.md",
+    "0008-env-files-blocked-by-hook.md",
 )
 LEFTOVERS = (
     "myproject",
