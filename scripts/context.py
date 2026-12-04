@@ -26,6 +26,12 @@ SECTIONS_RE = re.compile(r"§§?\s*(?P<spec>\d+(?:\s*(?:[-\u2013]|,|and)\s*\d+)*
 NUMBERED_RE = re.compile(r"^## (\d+)\.", re.MULTILINE)
 
 
+FOOTER = (
+    "===== end of the slice\nThis is the minimum your prompt names, not a limit: read anything "
+    "else the work needs."
+)
+
+
 class ContextError(Exception):
     """The session or a file its prompt names cannot be read."""
 
@@ -124,6 +130,8 @@ def build(session: str, root: Path = ROOT) -> tuple[str, list[str]]:
     lines = roadmap_lines(session, roadmap)
     if lines:
         parts.append("===== docs/ROADMAP.md (this session)\n" + "\n".join(lines))
+    if parts:
+        parts.append(FOOTER)
     return "\n\n".join(parts), errors
 
 

@@ -17,7 +17,8 @@
 ## Review
 
 <!-- The independent reviewer's report (`make prompt S=review`), pasted as it came: findings,
-     verdict. The reviewer, not the author, ticks the safety checklist below. -->
+     recommendation. Then the author's decision on each blocking finding: fixed, or overruled
+     with the reason. The reviewer, not the author, ticks the safety checklist below. -->
 
 ## Safety checklist
 

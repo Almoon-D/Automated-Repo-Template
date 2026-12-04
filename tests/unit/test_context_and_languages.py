@@ -105,6 +105,7 @@ def test_context_slices_named_sections(repo: Path) -> None:
     assert "Free tiers." not in text
     assert "Not numbered." not in text
     assert "Intro." not in text
+    assert text.endswith(ctx.FOOTER)
 
 
 def test_context_lists_directories_and_prints_whole_files(repo: Path) -> None:

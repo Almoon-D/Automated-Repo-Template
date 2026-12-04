@@ -1,6 +1,6 @@
 # 0006 — An independent reviewer before merge; every language checked
 
-- Date: 2026-12-04 · Status: accepted · Inherited from the repository template
+- Date: 2026-12-04 · Status: accepted; its merge rule superseded by 0009 · Inherited from the repository template
 - Decision: before merging, the author starts a fresh subagent on `make prompt S=review`
   (same provider; no context of the author's). It runs `make check`, reviews the diff against
   the prompt, ticks the safety checklist and returns `merge` or `fix`; the author never ticks
