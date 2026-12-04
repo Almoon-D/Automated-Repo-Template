@@ -107,12 +107,14 @@ in a tight loop.
    report into the PR.
 3. **Decide and fix.** You own the decision. Fix each blocking finding, or overrule it with
    a concrete reason in the PR (evidence, not preference). A finding the reviewer marks
-   `safety` is never overruled or relabelled, and its checklist boxes are the reviewer's. Fix red CI, run `make check`, push once, and send the same reviewer back to
-   re-check what changed. At most three rounds.
+   `safety` is never overruled or relabelled, and its checklist boxes are the reviewer's.
+   Fix red CI, run `make check`, push once, and send the same reviewer back to re-check
+   what changed. At most three rounds.
 4. **Merge.** Only with green CI, every blocking finding fixed or overruled in writing, the
    reviewer's re-check of each overrule in the PR, and no open safety finding or unticked
-   safety box: squash-merge. An overrule the reviewer still disputes goes in your report. Then update `main` locally and run `make check`;
-   red → open a fix PR at once under this protocol.
+   safety box: squash-merge. An overrule the reviewer still disputes goes in your report.
+   Then update `main` locally and run `make check`; red → open a fix PR at once under this
+   protocol.
 5. **Release.** If the version changed, confirm the release workflow's latest run succeeded
    and the release `v<version>` exists.
 6. **Report.** One message to the owner, in Spanish and plain words: what now works and how
