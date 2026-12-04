@@ -13,8 +13,8 @@ Una frase: qué hace y para quién.
    `Ejecuta la sesión 00: make prompt S=00`. Te entrevista, renombra el proyecto, elige
    los lenguajes óptimos (en su última versión, consultada en vivo), escribe el plan y los
    prompts de las sesiones siguientes. Después, los lenguajes se actualizan solos cada mes. Cada sesión deja preparada la siguiente.
-4. Revisa la licencia: por defecto es AGPL-3.0 (`LICENSE` y `license` en `pyproject.toml`).
-   Si el proyecto necesita otra, díselo a la sesión 00.
+4. Licencia: privada, todos los derechos reservados (`license` en `pyproject.toml` y la
+   línea de copyright). Si un proyecto necesita otra, díselo a la sesión 00.
 
 ## Ajustes de GitHub
 
@@ -28,11 +28,15 @@ y por qué.
 |---|---|
 | `AGENTS.md` (+ `CLAUDE.md`, `GEMINI.md`) | Manual del agente: qué leer, reglas, protocolo de PR → revisión → merge |
 | `docs/sessions/` | Un archivo por sesión, desde la 00 (planificación); `make prompt S=00` imprime el prompt |
+| `make context S=01` | Le da a cada sesión solo los trozos del plan que su prompt pide: menos lectura, menos tokens |
+| `docs/sessions/review.md` | Antes de fusionar, un agente nuevo, sin el contexto del autor, revisa el PR y decide si se fusiona |
+| `docs/TEMPLATE_GUIDELINES.md` | Directrices opcionales: la sesión 00 las cuestiona, adopta las que sirven, adapta la plantilla y borra el archivo |
 | `docs/decisions/` | Una decisión por archivo, con índice |
 | `docs/ROADMAP.md`, `docs/MASTER_PLAN.md`, `docs/knowledge/` | Plan, estado y lo observado de servicios externos |
 | `docs/GITHUB_SETTINGS.md` | Todos los ajustes de GitHub, opción por opción |
 | `.claude/settings.json` | Al abrir una sesión de Claude Code en la nube, prepara el entorno sola (`make setup`) |
 | `config/defaults/` + `config/owner.yaml` | Nada hardcodeado: valores por defecto y tus cambios |
+| `make/<lenguaje>.mk` | Las comprobaciones de cada lenguaje; `make check` falla si hay código de un lenguaje que nadie comprueba |
 | `.github/workflows/ci.yml` | `make check` en cada PR (en segundos si solo cambian docs) |
 | `.github/workflows/release.yml` | Publica la release cuando cambia la versión (la 0.0.0 no) |
 | `.github/dependabot.yml` | Una tanda al mes, agrupada; CI mergea sola lo que no es major |
@@ -43,7 +47,7 @@ y por qué.
 
 ```
 make setup     # entorno + hooks
-make check     # todo lo que corre CI
+make check     # todo lo que corre CI, en todo el repo y en cada lenguaje
 make toolchains            # ¿algún lenguaje del proyecto se ha quedado atrás?
 make toolchains L="node go" # última versión de esos lenguajes antes de usarlos
 uv run myproject --help

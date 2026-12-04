@@ -4,43 +4,27 @@
      "An autonomous X for one Y. Python 3.15, Pydantic v2, <main external API>." -->
 
 **Language.** The owner works in Spanish: talk to them, ask them questions and give them the
-end-of-session report in Spanish. Every file is in English — this file, `docs/`, prompts,
-code, comments, `CHANGELOG.md`, commits, and PR titles and descriptions (a squash merge
-turns the PR into the commit on `main`) — except `README.md` and `docs/GITHUB_SETTINGS.md`,
-which are for the owner, in Spanish.
+end-of-session report in Spanish. Every file is in English (code, comments, docs, prompts,
+`CHANGELOG.md`, commits, PR titles and descriptions) except `README.md` and
+`docs/GITHUB_SETTINGS.md`, which are for the owner, in Spanish.
 
 ## Read first — your slice, not whole files
 
-1. Your task: `make prompt S=<id>` prints the common header and your session's prompt
-   (`docs/sessions/<id>-<slug>.md`). A new project starts with session `00` (planning).
-2. `docs/MASTER_PLAN.md` — the design. Do not re-derive or relitigate it. Read the §§ your
-   prompt names, in full, before writing code; other §§ when a question sends you there.
-3. `docs/decisions/` — one file per decision: why things are as they are and what was
-   rejected. Read `docs/decisions/README.md` (the index), then the entries that cite your §§
-   or touch your modules, and the previous session's.
-4. `docs/ROADMAP.md` — "What runs next", the latest session-log entry, and the Follow-ups and
-   Live verification queue entries that name your session (search, do not read them whole).
-5. `docs/knowledge/` — observed behaviour of external services, tagged by route and date:
-   the files your work touches.
+1. `make prompt S=<id>` — your task (`docs/sessions/<id>-<slug>.md`). A new project starts
+   with session `00` (planning).
+2. `make context S=<id>` — exactly what your prompt's Read list names: the §§ of
+   `docs/MASTER_PLAN.md` (the design: do not relitigate it), other files, and the ROADMAP
+   lines and newest session-log entry for your session. Other §§ only when a question sends
+   you there.
+3. `docs/decisions/README.md` (the index), then the entries that touch your modules and the
+   previous session's. Read your §§ in full before writing code.
+4. `docs/knowledge/` — observed behaviour of external services: the files your work touches.
 
-Find sections with `grep -n '^#'` and read them by line range. If the code contradicts the
-plan or your prompt, stop and report it in the PR description before writing code around it.
-
-## Context budget
-
-- Read what the work in front of you needs, when it needs it. Large data files (fixtures,
-  CSVs) are inspected by script, `head` or `grep`, never read whole.
-- Read at the source yourself what you port or edit, and every critical-path mechanic.
-- Never poll in a loop. Background subagents report when they finish; for CI, one blocking
-  `gh pr checks <n> --watch`.
-- `docs/archive/` and finished sessions in `docs/sessions/done/` are searched, never read whole.
-
-## Build for evidence
-
-- Nothing is built "for later". A prompt's `DO NOT BUILD` list is part of its scope; if the
-  work seems to need something on it, stop and report.
-- A session ends with something observable: a verdict, a command the owner can run, or a
-  behaviour a test shows.
+Large files (fixtures, CSVs) are inspected by script, `head` or `grep`, never read whole;
+`docs/archive/` and `docs/sessions/done/` are searched, never read whole. Read at the source
+whatever you port or edit, and every critical-path mechanic. Never poll in a loop. If the
+code contradicts the plan or your prompt, stop and report it in the PR before writing code
+around it.
 
 ## Hard rules (safety)
 
@@ -52,112 +36,91 @@ plan or your prompt, stop and report it in the PR description before writing cod
 
 - Never print, log or commit secrets, account ids, tokens, `.env` files, keys or personal
   data. Prompts sent to LLMs carry no identifiers.
-- Cloud sessions never hold production credentials. Without credentials, build against
-  fixtures and mark checks `VERIFY-LIVE(<what>)` in code and in `docs/ROADMAP.md` →
-  "Live verification queue".
+- Cloud sessions never hold production credentials. Without them, build against fixtures and
+  mark checks `VERIFY-LIVE(<what>)` in code and in `docs/ROADMAP.md` → "Live verification
+  queue".
 
 ## Engineering rules
 
-- **Current toolchains.** The newest stable Python (one place: `.python-version`, mirrored in
-  `requires-python`), the newest uv (`make setup` updates it) and dependencies at their
-  newest compatible release. A project that needs another language or runtime (Node,
-  Rust, a database, a Docker base image) takes its newest stable or LTS release, pins it in
-  one file, and adds its ecosystem to `.github/dependabot.yml` in the same PR. Versions come
-  from `make toolchains L="<names>"` (read live), never from memory; `make toolchains` alone
-  compares every pinned language with its newest release, and the monthly workflow
-  `.github/workflows/toolchains.yml` moves pins forward by itself.
-- **Nothing hardcoded.** Values live in `config/` (expert defaults in `config/defaults/`,
-  owner overrides in `config/owner.yaml`). Every key has a consumer; no magic numbers on a
-  critical path.
-- **One owner per fact.** Config = values; code = mechanics; `docs/decisions/` = why;
-  `docs/knowledge/` = observed external behaviour; `MASTER_PLAN.md` = design.
+- **Build for evidence.** Nothing is built "for later"; a prompt's `DO NOT BUILD` list is part
+  of its scope. A session ends with something observable: a verdict, a command the owner can
+  run, or a behaviour a test shows.
+- **Current toolchains.** Each language at its newest stable (or LTS) release, pinned in one
+  file, its ecosystem in `.github/dependabot.yml`. Versions come from
+  `make toolchains L="<names>"`, never from memory; the monthly toolchains workflow moves the
+  pins forward.
+- **Every language is checked.** A new language gets `make/<language>.mk` (format, lint,
+  types, tests over the whole repository; see `make/python.mk`) and its install step in
+  `.github/workflows/ci.yml`. `make check` fails on code that no check covers.
+- **Nothing hardcoded; one owner per fact.** Values in `config/`, mechanics in code, why in
+  `docs/decisions/`, observed external behaviour in `docs/knowledge/`, design in
+  `MASTER_PLAN.md`. Every config key has a consumer.
 - **Honest degradation.** Missing or immature input → explicit status. Never fabricate,
   silently interpolate or substitute an unlabelled proxy.
-- Pydantic v2 only; domain models frozen with `extra="forbid"` (`myproject.domain.DomainModel`).
-- Timezone-aware UTC datetimes; local time through `zoneinfo`. `Decimal` wherever money is.
-- No mutable module globals. When the project does concurrent I/O: asyncio, and no blocking
-  calls in the event loop. Rules that belong to one project's domain go in its
-  `MASTER_PLAN.md` → Constraints, not here.
-- Search before creating. Extend existing code rather than writing parallel versions.
-- `mypy --strict` on `src/`. Architecture boundaries are import-linter contracts in
-  `pyproject.toml`; a new layer gets its contract in the same PR.
+- **Tests.** No network: HTTP mocked, fixtures in `tests/fixtures/` with a note of source and
+  date; live probes are commands, never tests. Critical paths need failure-branch tests. The
+  coverage floor is raised on purpose, never lowered to fit.
+- Search before creating; extend existing code rather than writing parallel versions.
 - Small commits with conventional prefixes (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
-  `chore:`).
-- Documents state the current truth. No version banners or change narratives inside docs or
-  code comments — history belongs in git, `CHANGELOG.md` and `docs/decisions/`.
-
-## Testing rules
-
-- `make check` = `ruff format --check`, `ruff check`, `mypy --strict src`, `lint-imports`,
-  `pytest` (parallel) with the coverage floor. Green before opening a PR and before merging.
-- No network in tests: HTTP mocked (`respx` for `httpx`, added with the first HTTP client);
-  fixtures in `tests/fixtures/` with a sidecar note of source and date. Live probes are
-  separate commands, never tests.
-- Critical paths need failure-branch tests, not only the happy path.
-- The coverage floor in `pyproject.toml` is raised on purpose, never lowered to fit.
+  `chore:`). Documents state the current truth; history belongs in git, `CHANGELOG.md` and
+  `docs/decisions/`.
+- The project's own rules (stack, architecture, money, time zones, concurrency) live in
+  `MASTER_PLAN.md` → Constraints.
 
 ## CI budget
 
-On GitHub Free, a private repository bills every CI run against a small monthly allowance; a
-public one runs free. Follow these rules either way, so a project can go private at any time.
-
-- Run `make check` locally and push once it is green; batch fixes into one push, never one
-  push per fix. Each push to an open PR is a full CI run.
-- CI runs on pull requests only. Prose-only changes (`docs/`, `*.md`) skip it: run
-  `make check` locally for those and say so in the PR.
-- Never add a workflow, a matrix or a scheduled job without a decision in `docs/decisions/`
-  that states its monthly cost in minutes.
-- Dependabot: CI merges its minor, patch and security pull requests by itself once green.
-  Majors and red ones belong to the maintenance session (`make prompt S=maintenance`), never
-  to a build session.
+A private repository on GitHub Free pays every CI run from a small monthly allowance. Run
+`make check` locally and push once it is green: one push per round of fixes, never one per
+fix. CI runs on pull requests only and skips prose-only changes (`docs/`, `*.md`): run
+`make check` for those and say so in the PR. No new workflow, matrix or scheduled job
+without a decision that states its monthly cost in minutes. CI merges Dependabot's green
+minor, patch and security updates by itself; majors and red ones belong to the maintenance
+session (`make prompt S=maintenance`), never to a build session.
 
 ## Session workflow
 
-1. Read the files above. Work on the branch the environment gives you; where it gives none,
-   branch `s<NN>-<short-slug>` from an up-to-date `main`. One session at a time per
-   repository: every session edits the version, `CHANGELOG.md` and ROADMAP. If `main` moved
-   while you worked, merge it into your branch and take the next free version.
+1. Work on the branch the environment gives you, or `s<NN>-<short-slug>` from an up-to-date
+   `main`. One session at a time per repository; if `main` moved, merge it in and take the
+   next free version.
 2. Put your plan (5–15 bullets) at the top of the PR description. Do not wait for approval
-   unless a stop condition applies.
-3. Keep to your prompt's scope; anything else goes to "Follow-ups" in the PR and ROADMAP.
-4. In the same PR: the session-log entry in `docs/ROADMAP.md` (at most 15 lines: landed,
-   deferred, live findings, VERIFY-LIVE items); a new file in `docs/decisions/` per real
-   decision (at most 12 lines, added to the index); a `CHANGELOG.md` section; the version in
-   `pyproject.toml` (minor per session, patch for fixes; a new project starts at 0.0.0 and
-   its first session releases 0.1.0). Move your prompt file to
+   unless a stop condition applies. Anything outside your prompt goes to "Follow-ups".
+3. In the same PR: the session-log entry in `docs/ROADMAP.md` (at most 15 lines: landed,
+   deferred, live findings, VERIFY-LIVE); one file in `docs/decisions/` per real decision (at
+   most 12 lines, indexed); a `CHANGELOG.md` section; the version in `pyproject.toml` (minor
+   per session, patch for fixes; the first session releases 0.1.0). Move your prompt to
    `docs/sessions/done/`. Never create or push tags: the release workflow does.
-5. You may correct later prompts in `docs/sessions/` only to fix facts, paths or
-   dependencies your work changed — never to add scope. Log each edit.
-6. If you cannot finish everything with quality, merge a coherent, tested subset and add
-   `docs/sessions/<id>a-<slug>.md` with the remainder.
-7. Leave the next session ready: its prompt in `docs/sessions/` still matches what you built
-   (fix it, logging the edit), and ROADMAP → "What runs next" names it. If the plan has no
-   next session written, write its prompt from `MASTER_PLAN.md`, in the format of
+4. Correct later prompts only to fix facts, paths or dependencies your work changed, never
+   to add scope; log each edit. If you cannot finish with quality, merge a coherent, tested
+   subset and write `docs/sessions/<id>a-<slug>.md` with the remainder.
+5. Leave the next session ready: its prompt matches what you built and ROADMAP → "What runs
+   next" names it. If none is written, write it from `MASTER_PLAN.md` in the format of
    `docs/sessions/TEMPLATE.md`, with the model the owner should pick.
 
-## End-of-session protocol (mandatory, performed by the agent)
+## End-of-session protocol (mandatory)
 
-Where `gh` is missing or unauthenticated, the environment's GitHub tools do the same steps.
+GitHub has two routes; use the one that works where you run. `gh pr …` is shortest with a
+normal `gh` login. Where it is refused (cloud sessions allow only the REST API), use
+`gh api`: `POST repos/{owner}/{repo}/pulls`, `GET …/commits/<sha>/check-runs`,
+`PUT …/pulls/<n>/merge -f merge_method=squash`. Wait for CI with one blocking
+`gh pr checks <n> --watch`; over REST, check the runs once after CI's usual duration, never
+in a tight loop.
 
-1. **PR.** Push and open it with `gh pr create` using `.github/pull_request_template.md`.
-2. **Self-review.** Wait for CI (`gh pr checks <n> --watch`) and review the PR against the
-   prompt: every changed critical-path file in full (`git diff origin/main...HEAD -- <path>`),
-   the rest from `git diff --stat`. Check for bugs; stubbed or lazily implemented modules;
-   safety-rule violations; hardcoded values; missing failure-branch tests; dead code, debug
-   prints, stray files, TODOs without an issue, secrets; docs consistency. Tick the checklist.
-3. **Fix.** Found issues or red CI → fix all of them, run `make check` locally, push once. At
-   most three fix rounds.
-4. **Merge.** Only with green CI and all issues resolved: `gh pr merge <n> --squash`; if the
-   proxy refuses, `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/merge -f merge_method=squash`.
-   Then `git checkout main && git pull` and run `make check` on `main`; if it is red, open a
-   fix PR at once under this protocol.
-5. **Release.** If the version changed, confirm the release run succeeded
-   (`gh run list --workflow release.yml --limit 1`) and `gh release view v<version>` exists.
-6. **Report.** End with one message to the owner, in Spanish and plain words: what now works
-   and how to see it; the PR link; anything only they can do (a setting, a credential, a
-   decision); and the next step, as the exact prompt to paste with the model and effort to
-   pick, e.g. `Ejecuta la sesión 02: make prompt S=02` — Opus 5.5, high. If the PR stays
-   open, say why and what they must decide instead.
+1. **PR.** `make check` green, push, open the PR with `.github/pull_request_template.md`.
+2. **Independent review.** Once CI is green, start a fresh subagent that has none of your
+   context, with the prompt `make prompt S=review` plus your session id and the PR number.
+   It reviews the diff against your prompt and returns findings, the safety checklist and a
+   verdict; you never tick that checklist yourself. Paste its report into the PR.
+3. **Fix.** Fix every blocking finding and red CI, run `make check`, push once, and send the
+   same reviewer back to re-check. At most three rounds.
+4. **Merge.** Only with green CI and the reviewer's verdict `merge`: squash-merge. Then
+   update `main` locally and run `make check`; red → open a fix PR at once under this protocol.
+5. **Release.** If the version changed, confirm the release workflow's latest run succeeded
+   and the release `v<version>` exists.
+6. **Report.** One message to the owner, in Spanish and plain words: what now works and how
+   to see it; the PR link; anything only they can do (a setting, a credential, a decision);
+   and the next step, as the exact prompt to paste with the model and effort to pick, e.g.
+   `Ejecuta la sesión 02: make prompt S=02` — Opus 5.5, high. If the PR stays open, say why
+   and what they must decide.
 
 Never merge with failing CI, unresolved blocking findings, or an unchecked safety box. After
 three rounds with blockers left: leave the PR open, label it `needs-owner`, and summarise why.
@@ -173,17 +136,16 @@ three rounds with blockers left: leave the PR open, label it `needs-owner`, and 
 
 ```
 make setup                 # newest uv and Python, uv sync (cloud sessions run it on start)
-make check                 # format, lint, types, import contracts, tests, coverage
-make test                  # pytest only
-make prompt S=00           # the prompt for session 00 (or 01, maintenance…)
+make check                 # every language's checks over the whole repository, as CI runs them
+make prompt S=00           # a session's prompt (00, 01, maintenance, review…)
+make context S=01          # what that prompt says to read, sliced
 make toolchains            # pinned languages vs their newest release; L="node go" to look up
-make toolchains-update     # move pinned languages forward (the monthly workflow runs it)
 uv run myproject --help
 ```
 
-
-Copyright (c) 2027 Almoon-D. All rights reserved.
 ## Layout
 
-`src/myproject/` per `docs/MASTER_PLAN.md` → Layout · `config/` · `tests/` · `docs/` ·
-`scripts/`.
+`src/myproject/` per `docs/MASTER_PLAN.md` → Layout · `config/` · `make/` · `tests/` ·
+`docs/` · `scripts/`.
+
+Copyright (c) 2027 Almoon-D. All rights reserved.

@@ -14,6 +14,11 @@
 
 ## Risks
 
+## Review
+
+<!-- The independent reviewer's report (`make prompt S=review`), pasted as it came: findings,
+     verdict. The reviewer, not the author, ticks the safety checklist below. -->
+
 ## Safety checklist
 
 <!-- Keep the generic boxes; replace the last ones with the project's own hard rules

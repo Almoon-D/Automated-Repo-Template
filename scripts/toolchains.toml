@@ -9,6 +9,8 @@
 #   aliases     other names the owner may use
 #   update      true: the monthly workflow moves the pin forward by itself
 #   track       "lts": move to the newest LTS rather than the newest release
+#   files       globs of the language's source files: a repository holding one needs a
+#               make/*.mk that covers the language (`make languages`)
 #   also        other files that repeat the version, as templates of its cycle:
 #               {cycle} 3.15, {compact} 315, {next} 3.16 (the next minor)
 
@@ -21,6 +23,7 @@ product = "python"
 pin = ".python-version"
 pattern = '^\s*(\S+)'
 dependabot = "uv"
+files = ["*.py", "*.pyi"]
 aliases = ["py"]
 update = true
 also = [
@@ -35,6 +38,7 @@ product = "nodejs"
 pin = ".nvmrc"
 pattern = '^\s*v?(\d\S*)'
 dependabot = "npm"
+files = ["*.js", "*.mjs", "*.cjs", "*.jsx"]
 aliases = ["nodejs", "javascript", "js"]
 update = true
 track = "lts"
@@ -44,6 +48,7 @@ npm = "typescript"
 pin = "package.json"
 pattern = '"typescript"\s*:\s*"[\^~=]?(\d[^"]*)"'
 dependabot = "npm"
+files = ["*.ts", "*.mts", "*.cts", "*.tsx"]
 aliases = ["ts"]
 
 [go]
@@ -51,6 +56,7 @@ product = "go"
 pin = "go.mod"
 pattern = '(?m)^go\s+(\S+)'
 dependabot = "gomod"
+files = ["*.go"]
 aliases = ["golang"]
 update = true
 
@@ -59,6 +65,7 @@ product = "rust"
 pin = "rust-toolchain.toml"
 pattern = 'channel\s*=\s*"(\d[^"]*)"'
 dependabot = "cargo"
+files = ["*.rs"]
 aliases = []
 update = true
 
@@ -67,6 +74,7 @@ product = "eclipse-temurin"
 pin = ".java-version"
 pattern = '^\s*(\d\S*)'
 dependabot = "gradle"
+files = ["*.java"]
 aliases = ["jdk", "temurin"]
 update = true
 track = "lts"
@@ -76,6 +84,7 @@ product = "kotlin"
 pin = "gradle/libs.versions.toml"
 pattern = '(?m)^kotlin\s*=\s*"(\d[^"]*)"'
 dependabot = "gradle"
+files = ["*.kt", "*.kts"]
 aliases = []
 
 [dotnet]
@@ -83,6 +92,7 @@ product = "dotnet"
 pin = "global.json"
 pattern = '"version"\s*:\s*"(\d[^"]*)"'
 dependabot = "nuget"
+files = ["*.cs", "*.fs", "*.vb"]
 aliases = ["csharp", "c#", ".net"]
 
 [ruby]
@@ -90,6 +100,7 @@ product = "ruby"
 pin = ".ruby-version"
 pattern = '^\s*(?:ruby-)?(\d\S*)'
 dependabot = "bundler"
+files = ["*.rb"]
 aliases = []
 update = true
 
@@ -98,6 +109,7 @@ product = "php"
 pin = "composer.json"
 pattern = '"php"\s*:\s*"[\^~>=]*(\d[^"]*)"'
 dependabot = "composer"
+files = ["*.php"]
 aliases = []
 
 [elixir]
@@ -105,6 +117,7 @@ product = "elixir"
 pin = ".tool-versions"
 pattern = '(?m)^elixir\s+(\d[^\s-]*)'
 dependabot = "mix"
+files = ["*.ex", "*.exs"]
 aliases = []
 
 [deno]
