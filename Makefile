@@ -3,7 +3,7 @@
 
 UV_RUN := uv run --locked
 
-.PHONY: setup check test fmt lint types imports format-check coverage prompt
+.PHONY: setup check test fmt lint types imports format-check coverage prompt toolchains
 
 setup:  ## Update uv and Python, install the locked environment
 	@# An old uv does not know the newest Python. `self update` works for the standalone
@@ -41,3 +41,6 @@ prompt:  ## The common header and one session's prompt: make prompt S=01 (or S=m
 	@f=$$(ls docs/sessions/$(S)-*.md docs/sessions/$(S).md 2>/dev/null | head -1); \
 	 test -n "$$f" || { echo "no docs/sessions/$(S)-*.md" >&2; exit 2; }; \
 	 cat docs/sessions/_header.md; echo; cat "$$f"
+
+toolchains:  ## Newest release of each pinned language, read live: make toolchains [L="node go"]
+	$(UV_RUN) python scripts/toolchains.py $(L)

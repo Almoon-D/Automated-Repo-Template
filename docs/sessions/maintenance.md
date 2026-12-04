@@ -11,9 +11,10 @@ Model and effort: Sonnet 5.5, high.
 2. Close Dependabot pull requests that are obsolete (the dependency is already at or past
    that version).
 3. Toolchains: patch releases (3.15.2 → 3.15.3) arrive by themselves through `make setup`
-   and CI. Is there a newer stable minor Python (or other runtime the project uses)? If so,
-   move to it (`.python-version`, `requires-python`, ruff and mypy targets) when its
-   dependencies have wheels, with a decision record.
+   and CI. Run `make toolchains`: every pinned language marked `behind` has a newer stable
+   release. Move to it (for Python: `.python-version`, `requires-python`, ruff and mypy
+   targets) when its dependencies support it, with a decision record. An `UNREACHABLE` line
+   is reported in the PR, never filled in from memory.
 4. Dated values in `config/` (anything with a source and a date): refresh each.
 5. ROADMAP: close resolved follow-ups; archive old session-log entries past ~300 lines.
 6. Bump the patch version with its CHANGELOG section, then finish with the end-of-session

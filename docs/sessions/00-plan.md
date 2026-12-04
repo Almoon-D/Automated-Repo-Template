@@ -18,16 +18,22 @@ Turn the owner's idea into a plan that later sessions can build without asking a
    and for whom; what it must never do; budget (free tiers, paid APIs, LLM spend); data
    sources; where it runs; what "done" looks like. Offer options with a recommendation when
    they do not know; never leave a section empty.
-3. Write the one-sentence description of the project in three places: `README.md` (first
+3. Choose the languages with the owner: recommend what fits the project (Python is the
+   template's default, not a requirement) and run `make toolchains L="<names>"` to offer the
+   newest stable release of each, and the newest LTS where one exists, with its support
+   date. Never quote a version from memory. Record the choice in `docs/decisions/`; the
+   session that adds a language pins that version (`make toolchains` names the file) and
+   adds its Dependabot ecosystem.
+4. Write the one-sentence description of the project in three places: `README.md` (first
    line, in Spanish), `description` in `pyproject.toml` and the package docstring in
    `src/<name>/__init__.py` (in English). Fill `MASTER_PLAN.md`. Its hard limits also go to
    AGENTS.md → Hard rules, each with how code will enforce it; the project's own rules
    (money, time zones, concurrency) go to Constraints.
-4. Split the build into sessions, each small enough for one session and ending in something
+5. Split the build into sessions, each small enough for one session and ending in something
    the owner can see or run. Write `docs/sessions/01-<slug>.md` onwards in the format of
    `docs/sessions/TEMPLATE.md` (Goal, Read, Build, DO NOT BUILD, Done when, model and effort)
    and list them in ROADMAP → "What runs next".
-5. Record the choices that shaped the plan in `docs/decisions/`.
+6. Record the choices that shaped the plan in `docs/decisions/`.
 
 ## DO NOT BUILD
 

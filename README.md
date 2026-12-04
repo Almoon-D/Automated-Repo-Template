@@ -10,8 +10,9 @@ Una frase: qué hace y para quién.
 2. Ajustes del repositorio nuevo: la lista corta al principio de
    [`docs/GITHUB_SETTINGS.md`](docs/GITHUB_SETTINGS.md).
 3. Abre una sesión de Claude Code (Opus 5.5) en el repositorio nuevo con este prompt:
-   `Ejecuta la sesión 00: make prompt S=00`. Te entrevista, renombra el proyecto, escribe el
-   plan y los prompts de las sesiones siguientes. Cada sesión deja preparada la siguiente.
+   `Ejecuta la sesión 00: make prompt S=00`. Te entrevista, renombra el proyecto, elige
+   contigo los lenguajes (en su última versión, consultada en vivo), escribe el plan y los
+   prompts de las sesiones siguientes. Cada sesión deja preparada la siguiente.
 4. Revisa la licencia: por defecto es AGPL-3.0 (`LICENSE` y `license` en `pyproject.toml`).
    Si el proyecto necesita otra, díselo a la sesión 00.
 
@@ -35,12 +36,15 @@ y por qué.
 | `.github/workflows/ci.yml` | `make check` en cada PR (en segundos si solo cambian docs) |
 | `.github/workflows/release.yml` | Publica la release cuando cambia la versión (la 0.0.0 no) |
 | `.github/dependabot.yml` | Una tanda al mes, agrupada; CI mergea sola lo que no es major |
+| `make toolchains` | La última versión estable (y la LTS) de cada lenguaje, consultada en vivo: Python, Node, TypeScript, Go, Rust, Java, Kotlin, .NET, Ruby, PHP, Elixir, Deno, Bun… |
 
 ## Comandos
 
 ```
 make setup     # entorno + hooks
 make check     # todo lo que corre CI
+make toolchains            # ¿algún lenguaje del proyecto se ha quedado atrás?
+make toolchains L="node go" # última versión de esos lenguajes antes de usarlos
 uv run myproject --help
 ```
 

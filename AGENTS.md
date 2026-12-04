@@ -62,7 +62,9 @@ plan or your prompt, stop and report it in the PR description before writing cod
   `requires-python`), the newest uv (`make setup` updates it) and dependencies at their
   newest compatible release. A project that needs another language or runtime (Node,
   Rust, a database, a Docker base image) takes its newest stable or LTS release, pins it in
-  one file, and adds its ecosystem to `.github/dependabot.yml` in the same PR.
+  one file, and adds its ecosystem to `.github/dependabot.yml` in the same PR. Versions come
+  from `make toolchains L="<names>"` (read live), never from memory; `make toolchains` alone
+  compares every pinned language with its newest release.
 - **Nothing hardcoded.** Values live in `config/` (expert defaults in `config/defaults/`,
   owner overrides in `config/owner.yaml`). Every key has a consumer; no magic numbers on a
   critical path.
@@ -173,6 +175,7 @@ make setup                 # newest uv and Python, uv sync (cloud sessions run i
 make check                 # format, lint, types, import contracts, tests, coverage
 make test                  # pytest only
 make prompt S=00           # the prompt for session 00 (or 01, maintenance…)
+make toolchains            # pinned languages vs their newest release; L="node go" to look up
 uv run myproject --help
 ```
 
