@@ -11,7 +11,8 @@
 # (Settings → Advanced Security → Dependabot security updates).
 #
 # A project that adds another language or a Dockerfile adds its ecosystem here, with the
-# same schedule, cooldown and grouping (see the commented docker block).
+# same schedule, cooldown and grouping (see the commented docker block); `make toolchains`
+# names each language's ecosystem.
 version: 2
 updates:
   - package-ecosystem: uv

@@ -1,0 +1,100 @@
+# Languages and runtimes `make toolchains` knows by name. Any other endoflife.date product
+# name works too (`make toolchains L=postgresql`), without pin detection.
+#
+#   product     endoflife.date product: its newest release is read live from there
+#   npm         or: an npm package, for languages shipped as one (TypeScript)
+#   pin         the one file the project pins the version in
+#   pattern     regular expression whose first group is the pinned version in that file
+#   dependabot  the ecosystem to add to .github/dependabot.yml with the language
+#   aliases     other names the owner may use
+
+[python]
+product = "python"
+pin = ".python-version"
+pattern = '^\s*(\S+)'
+dependabot = "uv"
+aliases = ["py"]
+
+[node]
+product = "nodejs"
+pin = ".nvmrc"
+pattern = '^\s*v?(\d\S*)'
+dependabot = "npm"
+aliases = ["nodejs", "javascript", "js"]
+
+[typescript]
+npm = "typescript"
+pin = "package.json"
+pattern = '"typescript"\s*:\s*"[\^~=]?(\d[^"]*)"'
+dependabot = "npm"
+aliases = ["ts"]
+
+[go]
+product = "go"
+pin = "go.mod"
+pattern = '(?m)^go\s+(\S+)'
+dependabot = "gomod"
+aliases = ["golang"]
+
+[rust]
+product = "rust"
+pin = "rust-toolchain.toml"
+pattern = 'channel\s*=\s*"(\d[^"]*)"'
+dependabot = "cargo"
+aliases = []
+
+[java]
+product = "eclipse-temurin"
+pin = ".java-version"
+pattern = '^\s*(\d\S*)'
+dependabot = "gradle"
+aliases = ["jdk", "temurin"]
+
+[kotlin]
+product = "kotlin"
+pin = "gradle/libs.versions.toml"
+pattern = '(?m)^kotlin\s*=\s*"(\d[^"]*)"'
+dependabot = "gradle"
+aliases = []
+
+[dotnet]
+product = "dotnet"
+pin = "global.json"
+pattern = '"version"\s*:\s*"(\d[^"]*)"'
+dependabot = "nuget"
+aliases = ["csharp", "c#", ".net"]
+
+[ruby]
+product = "ruby"
+pin = ".ruby-version"
+pattern = '^\s*(?:ruby-)?(\d\S*)'
+dependabot = "bundler"
+aliases = []
+
+[php]
+product = "php"
+pin = "composer.json"
+pattern = '"php"\s*:\s*"[\^~>=]*(\d[^"]*)"'
+dependabot = "composer"
+aliases = []
+
+[elixir]
+product = "elixir"
+pin = ".tool-versions"
+pattern = '(?m)^elixir\s+(\d[^\s-]*)'
+dependabot = "mix"
+aliases = []
+
+[deno]
+product = "deno"
+pin = ".dvmrc"
+pattern = '^\s*v?(\d\S*)'
+dependabot = "npm"
+aliases = []
+
+[bun]
+product = "bun"
+pin = ".bun-version"
+pattern = '^\s*v?(\d\S*)'
+dependabot = "bun"
+aliases = []

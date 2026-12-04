@@ -22,7 +22,11 @@ PLACEHOLDER = "myproject"
 NAME_RE = re.compile(r"[a-z][a-z0-9_]*")
 USAGE_SECTION_RE = re.compile(r"^## Cómo usar esta plantilla.*?(?=^## )", re.MULTILINE | re.DOTALL)
 DATE_LINE_RE = re.compile(r"^- Date: \d{4}-\d{2}-\d{2}", re.MULTILINE)
-INHERITED_DECISIONS = ("0001-repository-from-template.md", "0002-template-review.md")
+INHERITED_DECISIONS = (
+    "0001-repository-from-template.md",
+    "0002-template-review.md",
+    "0003-toolchain-versions-read-live.md",
+)
 LEFTOVERS = (
     "myproject",
     "Your Name",
