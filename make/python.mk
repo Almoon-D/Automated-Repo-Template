@@ -1,6 +1,7 @@
-# Python: format, lint, types, import contracts and tests with the coverage floor, over every
-# Python file in the repository. The pattern for another language: a make/<language>.mk that
-# appends its targets to CHECKS and its catalog names (scripts/toolchains.toml) to COVERS.
+# Python: format and lint over every Python file in the repository; strict types over the
+# package and the scripts (pyproject.toml → [tool.mypy]); import contracts; every test, with
+# the coverage floor. The pattern for another language: a make/<language>.mk that appends
+# its targets to CHECKS and its catalog names (scripts/toolchains.toml) to COVERS.
 
 COVERS += python
 CHECKS += format-check lint types imports coverage

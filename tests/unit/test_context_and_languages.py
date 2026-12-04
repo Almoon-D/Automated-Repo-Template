@@ -158,6 +158,19 @@ def test_context_main_exit_codes(
     assert ctx.main(["07"]) == 1
 
 
+def test_context_skips_commands_in_read_list(repo: Path) -> None:
+    prompt = PROMPT.replace("`notes.md`", "`notes.md`; run `make context S=01`, `git diff`")
+    (repo / "docs" / "sessions" / "01-first.md").write_text(prompt, encoding="utf-8")
+    text, errors = ctx.build("01", repo)
+    assert errors == []
+    assert "Whole file." in text
+
+
+def test_review_prompt_reads_cleanly() -> None:
+    _, errors = ctx.build("review")
+    assert errors == []
+
+
 @pytest.mark.parametrize(
     ("spec", "expected"),
     [("1\u20133", [1, 2, 3]), ("2, 4", [2, 4]), ("5", [5]), ("1-2 and 4", [1, 2, 4])],

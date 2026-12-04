@@ -6,7 +6,8 @@ Usage::
 
 Reads the `## Read` list of `docs/sessions/<id>-*.md`. Each item names a file in backticks,
 optionally followed by the numbered sections to take from it (`§ 3`, `§§ 1-5`, `§§ 2, 4`);
-those print sliced, the rest whole, a directory as its file list. Then the lines of
+those print sliced, the rest whole, a directory as its file list; an item with a space
+is a command, not a file, and is left to the reader. Then the lines of
 docs/ROADMAP.md that name the session (follow-ups, live checks) and the newest session-log
 entry. A path that does not exist is reported, never skipped silently.
 """
@@ -54,6 +55,8 @@ def read_items(prompt: str) -> list[tuple[str, list[int]]]:
     items: list[tuple[str, list[int]]] = []
     for line in section(prompt, "Read").splitlines():
         for match in ITEM_RE.finditer(line):
+            if any(ch.isspace() for ch in match.group("path")):
+                continue  # a command (`make check`, `git diff …`), not a file
             found = SECTIONS_RE.search(match.group("rest"))
             items.append((match.group("path"), numbers(found.group("spec")) if found else []))
     return items

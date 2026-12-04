@@ -315,6 +315,7 @@ def main(
         return update(fetcher, root, day)
     catalog = load_catalog()
 
+    wanted: list[tuple[str, dict[str, Any], str | None]]
     if args.languages:
         wanted = [(*lookup(n, catalog), None) for n in args.languages]
     else:

@@ -16,13 +16,15 @@ end-of-session report in Spanish. Every file is in English (code, comments, docs
    `docs/MASTER_PLAN.md` (the design: do not relitigate it), other files, and the ROADMAP
    lines and newest session-log entry for your session. Other §§ only when a question sends
    you there.
-3. `docs/decisions/README.md` (the index), then the entries that touch your modules.
+3. `docs/decisions/README.md` (the index), then the entries that touch your modules and the
+   previous session's. Read your §§ in full before writing code.
 4. `docs/knowledge/` — observed behaviour of external services: the files your work touches.
 
 Large files (fixtures, CSVs) are inspected by script, `head` or `grep`, never read whole;
 `docs/archive/` and `docs/sessions/done/` are searched, never read whole. Read at the source
-whatever you port or edit. Never poll in a loop. If the code contradicts the plan or your
-prompt, stop and report it in the PR before writing code around it.
+whatever you port or edit, and every critical-path mechanic. Never poll in a loop. If the
+code contradicts the plan or your prompt, stop and report it in the PR before writing code
+around it.
 
 ## Hard rules (safety)
 
@@ -71,8 +73,9 @@ A private repository on GitHub Free pays every CI run from a small monthly allow
 `make check` locally and push once it is green: one push per round of fixes, never one per
 fix. CI runs on pull requests only and skips prose-only changes (`docs/`, `*.md`): run
 `make check` for those and say so in the PR. No new workflow, matrix or scheduled job
-without a decision that states its monthly cost in minutes. Dependabot's majors and red pull
-requests belong to the maintenance session (`make prompt S=maintenance`).
+without a decision that states its monthly cost in minutes. CI merges Dependabot's green
+minor, patch and security updates by itself; majors and red ones belong to the maintenance
+session (`make prompt S=maintenance`), never to a build session.
 
 ## Session workflow
 
@@ -98,7 +101,9 @@ requests belong to the maintenance session (`make prompt S=maintenance`).
 GitHub has two routes; use the one that works where you run. `gh pr …` is shortest with a
 normal `gh` login. Where it is refused (cloud sessions allow only the REST API), use
 `gh api`: `POST repos/{owner}/{repo}/pulls`, `GET …/commits/<sha>/check-runs`,
-`PUT …/pulls/<n>/merge -f merge_method=squash`.
+`PUT …/pulls/<n>/merge -f merge_method=squash`. Wait for CI with one blocking
+`gh pr checks <n> --watch`; over REST, check the runs once after CI's usual duration, never
+in a tight loop.
 
 1. **PR.** `make check` green, push, open the PR with `.github/pull_request_template.md`.
 2. **Independent review.** Once CI is green, start a fresh subagent that has none of your
