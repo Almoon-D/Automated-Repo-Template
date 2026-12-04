@@ -34,7 +34,7 @@ y por qué.
 | `docs/decisions/` | Una decisión por archivo, con índice |
 | `docs/ROADMAP.md`, `docs/MASTER_PLAN.md`, `docs/knowledge/` | Plan, estado y lo observado de servicios externos |
 | `docs/GITHUB_SETTINGS.md` | Todos los ajustes de GitHub, opción por opción |
-| `.claude/settings.json` | Al abrir una sesión de Claude Code en la nube, prepara el entorno sola (`make setup`) |
+| `.claude/settings.json` | Al abrir una sesión de Claude Code en la nube, prepara el entorno sola (`make setup`), y bloquea que el agente lea o escriba `.env` (sí puede editar `.env.example`) |
 | `config/defaults/` + `config/owner.yaml` | Nada hardcodeado: valores por defecto y tus cambios |
 | `make/<lenguaje>.mk` | Las comprobaciones de cada lenguaje; `make check` falla si hay código de un lenguaje que nadie comprueba |
 | `.github/workflows/ci.yml` | `make check` en cada PR (en segundos si solo cambian docs) |
@@ -53,4 +53,4 @@ make toolchains L="node go" # última versión de esos lenguajes antes de usarlo
 uv run myproject --help
 ```
 
-Copyright (c) 2027 AlmoonD. All rights reserved.
+Copyright (c) 2027 Almoon-D. All rights reserved.

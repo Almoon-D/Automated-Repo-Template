@@ -22,9 +22,8 @@ end-of-session report in Spanish. Every file is in English (code, comments, docs
 
 Large files (fixtures, CSVs) are inspected by script, `head` or `grep`, never read whole;
 `docs/archive/` and `docs/sessions/done/` are searched, never read whole. Read at the source
-whatever you port or edit, and every critical-path mechanic. Never poll in a loop. If the
-code contradicts the plan or your prompt, stop and report it in the PR before writing code
-around it.
+whatever you port or edit, and every critical-path mechanic. If the code contradicts the
+plan or your prompt, stop and report it in the PR before writing code around it.
 
 ## Hard rules (safety)
 
@@ -49,9 +48,6 @@ around it.
   file, its ecosystem in `.github/dependabot.yml`. Versions come from
   `make toolchains L="<names>"`, never from memory; the monthly toolchains workflow moves the
   pins forward.
-- **Every language is checked.** A new language gets `make/<language>.mk` (format, lint,
-  types, tests over the whole repository; see `make/python.mk`) and its install step in
-  `.github/workflows/ci.yml`. `make check` fails on code that no check covers.
 - **Nothing hardcoded; one owner per fact.** Values in `config/`, mechanics in code, why in
   `docs/decisions/`, observed external behaviour in `docs/knowledge/`, design in
   `MASTER_PLAN.md`. Every config key has a consumer.
@@ -60,9 +56,7 @@ around it.
 - **Tests.** No network: HTTP mocked, fixtures in `tests/fixtures/` with a note of source and
   date; live probes are commands, never tests. Critical paths need failure-branch tests. The
   coverage floor is raised on purpose, never lowered to fit.
-- Search before creating; extend existing code rather than writing parallel versions.
-- Small commits with conventional prefixes (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`,
-  `chore:`). Documents state the current truth; history belongs in git, `CHANGELOG.md` and
+- Documents state the current truth; history belongs in git, `CHANGELOG.md` and
   `docs/decisions/`.
 - The project's own rules (stack, architecture, money, time zones, concurrency) live in
   `MASTER_PLAN.md` → Constraints.
