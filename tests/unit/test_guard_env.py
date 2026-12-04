@@ -35,6 +35,11 @@ guard = _script()
         ("Bash", {"command": "cp .env.example .env"}),
         ("Bash", {"command": "source ./.env && run"}),
         ("Bash", {"command": "grep KEY config/.env.prod"}),
+        ("Read", {"file_path": "/a/.env.production.local"}),
+        ("Read", {"file_path": "/a/.env.example.local"}),
+        ("Read", {"file_path": "/a/.ENV"}),
+        ("Grep", {"pattern": "KEY", "path": "/repo/.env"}),
+        ("Bash", {"command": "cat .env.production.local"}),
     ],
 )
 def test_blocks_secret_files(tool: str, args: dict[str, str]) -> None:
@@ -53,6 +58,8 @@ def test_blocks_secret_files(tool: str, args: dict[str, str]) -> None:
         ("Bash", {"command": "grep -n '\\.env' .gitignore"}),
         ("Bash", {"command": "ls config/foo.env"}),
         ("Grep", {"pattern": ".env"}),
+        ("Grep", {"pattern": "KEY", "path": "/repo/src"}),
+        ("Read", {"file_path": "/a/.env.local.example"}),
         ("Read", {}),
     ],
 )
