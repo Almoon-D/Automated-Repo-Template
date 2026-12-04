@@ -64,7 +64,8 @@ plan or your prompt, stop and report it in the PR description before writing cod
   Rust, a database, a Docker base image) takes its newest stable or LTS release, pins it in
   one file, and adds its ecosystem to `.github/dependabot.yml` in the same PR. Versions come
   from `make toolchains L="<names>"` (read live), never from memory; `make toolchains` alone
-  compares every pinned language with its newest release.
+  compares every pinned language with its newest release, and the monthly workflow
+  `.github/workflows/toolchains.yml` moves pins forward by itself.
 - **Nothing hardcoded.** Values live in `config/` (expert defaults in `config/defaults/`,
   owner overrides in `config/owner.yaml`). Every key has a consumer; no magic numbers on a
   critical path.
@@ -176,6 +177,7 @@ make check                 # format, lint, types, import contracts, tests, cover
 make test                  # pytest only
 make prompt S=00           # the prompt for session 00 (or 01, maintenance…)
 make toolchains            # pinned languages vs their newest release; L="node go" to look up
+make toolchains-update     # move pinned languages forward (the monthly workflow runs it)
 uv run myproject --help
 ```
 

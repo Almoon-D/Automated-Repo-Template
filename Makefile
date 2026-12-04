@@ -3,7 +3,7 @@
 
 UV_RUN := uv run --locked
 
-.PHONY: setup check test fmt lint types imports format-check coverage prompt toolchains
+.PHONY: setup check test fmt lint types imports format-check coverage prompt toolchains toolchains-update
 
 setup:  ## Update uv and Python, install the locked environment
 	@# An old uv does not know the newest Python. `self update` works for the standalone
@@ -44,3 +44,6 @@ prompt:  ## The common header and one session's prompt: make prompt S=01 (or S=m
 
 toolchains:  ## Newest release of each pinned language, read live: make toolchains [L="node go"]
 	$(UV_RUN) python scripts/toolchains.py $(L)
+
+toolchains-update:  ## Move pinned languages to their newest settled release (the monthly workflow runs it)
+	$(UV_RUN) python scripts/toolchains.py --update

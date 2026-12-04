@@ -1,0 +1,91 @@
+name: Toolchains
+
+# Keeps every pinned language on its newest release without anyone running anything: once a
+# month it runs `make toolchains-update` (scripts/toolchains.py --update), which moves each
+# pin listed with `update = true` in scripts/toolchains.toml to the newest release that has
+# been out for `cooldown_days`. If nothing moved, the run ends there.
+#
+# If something moved, it re-locks, runs `make check` on the new toolchain and opens a pull
+# request. A pull request opened with the workflow token does not start `ci`, so this job's
+# own `make check` is the proof: green → it squash-merges the pull request at once (the same
+# rule as Dependabot's minor updates); red → it leaves it open with the `needs-owner` label
+# for the maintenance session. Opening the pull request needs Settings → Actions → General →
+# "Allow GitHub Actions to create and approve pull requests" (docs/GITHUB_SETTINGS.md).
+#
+# Budget (decision 0004): one scheduled run a month, ~1 minute when nothing moved and ~3
+# when it updates and tests. It runs on the 2nd, after Dependabot's batch on the 1st.
+on:
+  schedule:
+    - cron: "17 5 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolchains
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+
+      - name: Move pinned languages forward
+        id: update
+        run: |
+          set -euo pipefail
+          make toolchains-update | tee "$RUNNER_TEMP/summary.txt"
+          if git diff --quiet; then
+            echo "Every pinned language is on its newest settled release."
+            echo "moved=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "moved=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Re-lock and test on the new toolchain
+        id: check
+        if: steps.update.outputs.moved == 'true'
+        run: |
+          set -uo pipefail
+          if uv lock && make check; then
+            echo "green=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "green=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open the pull request, and merge it when green
+        if: steps.update.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          GREEN: ${{ steps.check.outputs.green }}
+        run: |
+          set -euo pipefail
+          branch="toolchains/$(date -u +%Y-%m)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -aqm "chore: move pinned languages to their newest release"
+          git push --force origin "$branch"
+          body=$(printf 'Moved by the monthly toolchains workflow.\n\n```\n%s\n```\n\n`make check` on the new toolchain: %s.\n' \
+            "$(cat "$RUNNER_TEMP/summary.txt")" \
+            "$([ "$GREEN" = true ] && echo green || echo RED, left for the maintenance session)")
+          number=$(gh api "repos/$REPO/pulls" -f title="chore: move pinned languages to their newest release" \
+            -f head="$branch" -f base=main -f body="$body" --jq .number)
+          if [ "$GREEN" = true ]; then
+            gh api -X PUT "repos/$REPO/pulls/$number/merge" -f merge_method=squash
+          else
+            gh api "repos/$REPO/issues/$number/labels" -f "labels[]=needs-owner"
+            echo "::warning::make check is red on the new toolchain; pull request #$number waits for the maintenance session."
+          fi

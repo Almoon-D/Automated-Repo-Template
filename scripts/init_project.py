@@ -26,6 +26,7 @@ INHERITED_DECISIONS = (
     "0001-repository-from-template.md",
     "0002-template-review.md",
     "0003-toolchain-versions-read-live.md",
+    "0004-toolchains-update-themselves.md",
 )
 LEFTOVERS = (
     "myproject",

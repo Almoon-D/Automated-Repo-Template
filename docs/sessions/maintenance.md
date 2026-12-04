@@ -10,11 +10,12 @@ Model and effort: Sonnet 5.5, high.
    if the reason is lasting, add an `ignore` with that reason to `.github/dependabot.yml`.
 2. Close Dependabot pull requests that are obsolete (the dependency is already at or past
    that version).
-3. Toolchains: patch releases (3.15.2 → 3.15.3) arrive by themselves through `make setup`
-   and CI. Run `make toolchains`: every pinned language marked `behind` has a newer stable
-   release. Move to it (for Python: `.python-version`, `requires-python`, ruff and mypy
-   targets) when its dependencies support it, with a decision record. An `UNREACHABLE` line
-   is reported in the PR, never filled in from memory.
+3. Toolchains: the toolchains workflow (on the 2nd) moves pinned languages to their newest
+   release by itself and merges when `make check` is green. A pull request it left open
+   with `needs-owner` is red on the new release: fix it, or close it with the reason and
+   record it in `docs/decisions/`. A failed toolchains run (an `UNREACHABLE` or
+   `NOT UPDATED` line) is reported, never filled in from memory. Then run
+   `make toolchains`: anything still `behind` gets the same treatment by hand.
 4. Dated values in `config/` (anything with a source and a date): refresh each.
 5. ROADMAP: close resolved follow-ups; archive old session-log entries past ~300 lines.
 6. Bump the patch version with its CHANGELOG section, then finish with the end-of-session
