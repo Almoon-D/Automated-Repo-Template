@@ -29,12 +29,12 @@ myproject = "myproject.__main__:main"
 
 [dependency-groups]
 dev = [
-    "import-linter>=2.5",
-    "mypy>=2.0",
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
     "pytest>=9.0",
     "pytest-cov>=7.0",
-    "pytest-xdist>=3.8",
-    "ruff>=0.17.6",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.17.8",
     "types-PyYAML>=6.0.12",
 ]
 
